@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-insert-sample-client
+      author: you
+      changes:
+        - insert:
+            tableName: auth_client
+            columns:
+              - column:
+                  name: client_key
+                  value: client-123
+              - column:
+                  name: secret_key
+                  value: secret-abc
+              - column:
+                  name: active
+                  valueBoolean: true
+              - column:
+                  name: created_by
+                  value: liquibase

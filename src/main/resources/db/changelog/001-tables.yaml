@@ -1,0 +1,115 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-auth-client
+      author: you
+      changes:
+        - createTable:
+            tableName: auth_client
+            columns:
+              - column:
+                  name: auth_client_id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_auth_client
+              - column:
+                  name: client_key
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: secret_key
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+              - column:
+                  name: created_datetime
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: created_by
+                  type: VARCHAR(255)
+
+        - addUniqueConstraint:
+            tableName: auth_client
+            columnNames: client_key
+            constraintName: uq_auth_client_client_key
+
+  - changeSet:
+      id: 002-create-app-user
+      author: you
+      changes:
+        - createTable:
+            tableName: app_user
+            columns:
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_app_user
+              - column:
+                  name: auth_client_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_first_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_last_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: auth_type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_datetime
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: created_by
+                  type: VARCHAR(255)
+              - column:
+                  name: updated_datetime
+                  type: TIMESTAMP
+              - column:
+                  name: updated_by
+                  type: VARCHAR(255)
+
+        - addForeignKeyConstraint:
+            baseTableName: app_user
+            baseColumnNames: auth_client_id
+            referencedTableName: auth_client
+            referencedColumnNames: auth_client_id
+            onDelete: RESTRICT
+            onUpdate: CASCADE
+            constraintName: fk_app_user_auth_client
+
+        - addUniqueConstraint:
+            tableName: app_user
+            columnNames: user_name, auth_client_id
+            constraintName: uq_app_user_username_per_client
+
+        - createIndex:
+            tableName: app_user
+            indexName: idx_app_user_client
+            columns:
+              - column:
+                  name: auth_client_id
